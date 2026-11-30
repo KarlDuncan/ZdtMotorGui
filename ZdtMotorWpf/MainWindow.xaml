@@ -1,0 +1,402 @@
+<Window x:Class="ZdtMotorWpf.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:ZdtMotorWpf"
+        Title="ZDT 步进电机调试 — WPF" Height="860" Width="1280"
+        Background="{StaticResource PageBrush}" FontFamily="Microsoft YaHei UI" FontSize="12"
+        MinWidth="1100" MinHeight="720">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="180"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="White" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,0,0,1" Padding="10,8">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="ZDT 步进电机调试" FontSize="18" FontWeight="Bold" Foreground="#123A6B"/>
+                    <TextBlock Text="WPF · Zdt.X42S" Foreground="{StaticResource MutedBrush}" Margin="10,6,20,0"/>
+                </StackPanel>
+                <WrapPanel HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <TextBlock Text="端口" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox x:Name="CmbPort" Width="95" IsEditable="True"/>
+                    <Button x:Name="BtnRefreshPorts" Content="刷新" Width="50" Click="BtnRefreshPorts_Click"/>
+                    <TextBlock Text="波特率" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox x:Name="CmbBaud" Width="86">
+                        <ComboBoxItem Content="9600"/>
+                        <ComboBoxItem Content="19200"/>
+                        <ComboBoxItem Content="38400"/>
+                        <ComboBoxItem Content="57600"/>
+                        <ComboBoxItem Content="115200"/>
+                        <ComboBoxItem Content="230400"/>
+                        <ComboBoxItem Content="256000"/>
+                        <ComboBoxItem Content="512000"/>
+                        <ComboBoxItem Content="921600"/>
+                    </ComboBox>
+                    <TextBlock Text="地址" Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="TxtAddress" Width="44" Text="2"/>
+                    <TextBlock Text="固件" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox x:Name="CmbDebugFirmware" Width="104">
+                        <ComboBoxItem Content="Emm5.0"/>
+                        <ComboBoxItem Content="X 固件"/>
+                    </ComboBox>
+                    <TextBlock Text="校验" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox x:Name="CmbChecksum" Width="104">
+                        <ComboBoxItem Content="0x6B（固定）"/>
+                        <ComboBoxItem Content="XOR"/>
+                        <ComboBoxItem Content="CRC-8"/>
+                    </ComboBox>
+                    <CheckBox x:Name="ChkWaitAck" Content="等待应答" IsChecked="True"/>
+                    <Button x:Name="BtnOpen" Content="打开串口" Style="{StaticResource PrimaryButton}" Width="90" Click="BtnOpen_Click"/>
+                    <Button x:Name="BtnStopAll" Content="全部停止" Style="{StaticResource DangerButton}" Width="90" Click="BtnStopAll_Click"/>
+                    <Ellipse x:Name="EllConn" Width="9" Height="9" Fill="#9AA7B4" Margin="8,0,4,0" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="TxtConnStatus" Text="未连接" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                </WrapPanel>
+            </DockPanel>
+        </Border>
+
+        <TabControl x:Name="Tabs" Grid.Row="1" Margin="6,4,6,0" SelectionChanged="Tabs_SelectionChanged">
+            <TabItem Header="调试工具">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                              HorizontalContentAlignment="Stretch">
+                    <WrapPanel x:Name="DebugContent" Orientation="Horizontal" Margin="2">
+                        <Border Style="{StaticResource Card}" Width="390">
+                            <StackPanel>
+                                <DockPanel>
+                                    <TextBlock Text="系统状态" Style="{StaticResource SectionTitle}" VerticalAlignment="Center"/>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <CheckBox x:Name="ChkLiveStatus" Content="实时刷新" IsChecked="True"/>
+                                        <Button x:Name="BtnReadStatus" Content="读取一次" Style="{StaticResource PrimaryButton}" Click="BtnReadStatus_Click"/>
+                                    </StackPanel>
+                                </DockPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="总线电压(V)" Style="{StaticResource FieldLabel}"/>
+                                    <TextBlock x:Name="TxtBusVolt" Grid.Column="1" Style="{StaticResource ValueText}" Text="--"/>
+                                    <TextBlock Grid.Row="1" Text="相电流(mA)" Style="{StaticResource FieldLabel}"/>
+                                    <TextBlock x:Name="TxtPhaseCur" Grid.Row="1" Grid.Column="1" Style="{StaticResource ValueText}" Text="--"/>
+                                    <TextBlock Grid.Row="2" Text="编码器线性值" Style="{StaticResource FieldLabel}"/>
+                                    <TextBlock x:Name="TxtEncoder" Grid.Row="2" Grid.Column="1" Style="{StaticResource ValueText}" Text="--"/>
+                                    <TextBlock Grid.Row="3" Text="目标位置(°)" Style="{StaticResource FieldLabel}"/>
+                                    <TextBlock x:Name="TxtTargetPos" Grid.Row="3" Grid.Column="1" Style="{StaticResource ValueText}" Text="--"/>
+                                    <TextBlock Grid.Row="4" Text="实时转速(RPM)" Style="{StaticResource FieldLabel}"/>
+                                    <TextBlock x:Name="TxtSpeed" Grid.Row="4" Grid.Column="1" Style="{StaticResource ValueText}" Text="--"/>
+                                    <TextBlock Grid.Row="5" Text="实时位置(°)" Style="{StaticResource FieldLabel}"/>
+                                    <TextBlock x:Name="TxtRealPos" Grid.Row="5" Grid.Column="1" Style="{StaticResource ValueText}" Text="--"/>
+                                    <TextBlock Grid.Row="6" Text="位置误差(°)" Style="{StaticResource FieldLabel}"/>
+                                    <TextBlock x:Name="TxtPosErr" Grid.Row="6" Grid.Column="1" Style="{StaticResource ValueText}" Text="--"/>
+                                    <TextBlock Grid.Row="7" Text="正在回零" Style="{StaticResource FieldLabel}"/>
+                                    <TextBlock x:Name="TxtHoming" Grid.Row="7" Grid.Column="1" Style="{StaticResource ValueText}" Text="--"/>
+                                    <TextBlock Grid.Row="8" Text="回零失败" Style="{StaticResource FieldLabel}"/>
+                                    <TextBlock x:Name="TxtHomeFail" Grid.Row="8" Grid.Column="1" Style="{StaticResource ValueText}" Text="--"/>
+                                    <TextBlock Grid.Row="9" Text="使能状态" Style="{StaticResource FieldLabel}"/>
+                                    <TextBlock x:Name="TxtEnabled" Grid.Row="9" Grid.Column="1" Style="{StaticResource ValueText}" Text="--"/>
+                                    <TextBlock Grid.Row="10" Text="电机到位" Style="{StaticResource FieldLabel}"/>
+                                    <TextBlock x:Name="TxtInPlace" Grid.Row="10" Grid.Column="1" Style="{StaticResource ValueText}" Text="--"/>
+                                    <TextBlock Grid.Row="11" Text="电机堵转" Style="{StaticResource FieldLabel}"/>
+                                    <TextBlock x:Name="TxtStall" Grid.Row="11" Grid.Column="1" Style="{StaticResource ValueText}" Text="--"/>
+                                    <TextBlock Grid.Row="12" Text="堵转保护" Style="{StaticResource FieldLabel}"/>
+                                    <TextBlock x:Name="TxtStallProt" Grid.Row="12" Grid.Column="1" Style="{StaticResource ValueText}" Text="--"/>
+                                </Grid>
+                                <TextBlock x:Name="TxtTempInfo" Foreground="{StaticResource MutedBrush}" FontSize="11" Text="温度 -- ℃ · 母线电流 -- mA" Margin="0,6,0,0"/>
+                                <TextBlock x:Name="TxtDebugStatus" Foreground="{StaticResource MutedBrush}" FontSize="11" Text="请先打开串口" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Width="400">
+                            <StackPanel>
+                                <TextBlock Text="原点回零参数" Style="{StaticResource SectionTitle}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="回零模式" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="CmbHomeModeP" Grid.Column="1">
+                                        <ComboBoxItem Content="0 就近"/>
+                                        <ComboBoxItem Content="1 方向"/>
+                                        <ComboBoxItem Content="2 碰撞"/>
+                                        <ComboBoxItem Content="3 限位"/>
+                                        <ComboBoxItem Content="4 坐标原点"/>
+                                        <ComboBoxItem Content="5 掉电位置"/>
+                                    </ComboBox>
+                                    <TextBlock Grid.Column="2" Text="方向" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="CmbHomeDirP" Grid.Column="3">
+                                        <ComboBoxItem Content="CW"/>
+                                        <ComboBoxItem Content="CCW"/>
+                                    </ComboBox>
+                                    <TextBlock Grid.Row="1" Text="速度(RPM)" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="TxtHomeSpeedP" Grid.Row="1" Grid.Column="1"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="2" Text="超时(ms)" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="TxtHomeTimeoutP" Grid.Row="1" Grid.Column="3"/>
+                                    <TextBlock Grid.Row="2" Text="碰撞转速" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="TxtSlVel" Grid.Row="2" Grid.Column="1"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="2" Text="碰撞电流(mA)" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="TxtSlMa" Grid.Row="2" Grid.Column="3"/>
+                                    <TextBlock Grid.Row="3" Text="碰撞时间(ms)" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="TxtSlMs" Grid.Row="3" Grid.Column="1"/>
+                                    <TextBlock Grid.Row="3" Grid.Column="2" Text="上电自动回零" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="CmbAutoHomeP" Grid.Row="3" Grid.Column="3">
+                                        <ComboBoxItem Content="Disable"/>
+                                        <ComboBoxItem Content="Enable"/>
+                                    </ComboBox>
+                                    <TextBlock Grid.Row="4" Text="是否存储" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="CmbSaveHomeP" Grid.Row="4" Grid.Column="1">
+                                        <ComboBoxItem Content="否"/>
+                                        <ComboBoxItem Content="是"/>
+                                    </ComboBox>
+                                </Grid>
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                    <Button x:Name="BtnReadHomeP" Content="读取回零参数" Width="110" Click="BtnReadHomeP_Click"/>
+                                    <Button x:Name="BtnWriteHomeP" Content="写入回零参数" Width="110" Click="BtnWriteHomeP_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Width="390">
+                            <StackPanel>
+                                <TextBlock Text="命令触发回零" Style="{StaticResource SectionTitle}"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="回零模式" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="CmbHomeModeC" Width="180">
+                                        <ComboBoxItem Content="0 就近"/>
+                                        <ComboBoxItem Content="1 方向"/>
+                                        <ComboBoxItem Content="2 碰撞"/>
+                                        <ComboBoxItem Content="3 限位"/>
+                                        <ComboBoxItem Content="4 坐标原点"/>
+                                        <ComboBoxItem Content="5 掉电位置"/>
+                                    </ComboBox>
+                                    <TextBlock Text="同步" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="CmbHomeSyncC" Width="80">
+                                        <ComboBoxItem Content="False"/>
+                                        <ComboBoxItem Content="True"/>
+                                    </ComboBox>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                    <Button x:Name="BtnTriggerHome" Content="触发回零" Width="110" Click="BtnTriggerHome_Click"/>
+                                    <Button x:Name="BtnSetHomeZero" Content="设置单圈零点" Width="120" Click="BtnSetHomeZero_Click"/>
+                                    <ComboBox x:Name="CmbSaveZero" Width="70">
+                                        <ComboBoxItem Content="否"/>
+                                        <ComboBoxItem Content="是"/>
+                                    </ComboBox>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                    <Button x:Name="BtnAbortHome" Content="强制中断回零" Width="120" Click="BtnAbortHome_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Width="400">
+                            <StackPanel>
+                                <TextBlock Text="运动控制" Style="{StaticResource SectionTitle}"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button x:Name="BtnEnable" Content="使能驱动板" Width="100" Click="BtnEnable_Click"/>
+                                    <Button x:Name="BtnDisable" Content="关闭驱动板" Width="100" Click="BtnDisable_Click"/>
+                                    <TextBlock Text="同步" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="CmbSyncEn" Width="70">
+                                        <ComboBoxItem Content="False"/>
+                                        <ComboBoxItem Content="True"/>
+                                    </ComboBox>
+                                </StackPanel>
+                                <WrapPanel Margin="0,4,0,0">
+                                    <TextBlock Text="速度" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="CmbSpeedDir" Width="70">
+                                        <ComboBoxItem Content="CW"/>
+                                        <ComboBoxItem Content="CCW"/>
+                                    </ComboBox>
+                                    <TextBox x:Name="TxtSpeedVal" Width="60"/>
+                                    <TextBlock Text="RPM" Style="{StaticResource FieldLabel}"/>
+                                    <TextBlock Text="加速度" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="TxtAccVal" Width="60"/>
+                                    <ComboBox x:Name="CmbSyncSpeed" Width="70">
+                                        <ComboBoxItem Content="False"/>
+                                        <ComboBoxItem Content="True"/>
+                                    </ComboBox>
+                                    <Button x:Name="BtnSendSpeed" Content="发送速度" Width="90" Click="BtnSendSpeed_Click"/>
+                                </WrapPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                    <TextBlock Text="位置" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="CmbPosDir" Width="70">
+                                        <ComboBoxItem Content="CW"/>
+                                        <ComboBoxItem Content="CCW"/>
+                                    </ComboBox>
+                                    <TextBox x:Name="TxtPosSpeed" Width="55"/>
+                                    <TextBlock Text="RPM" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="TxtPosAcc" Width="50"/>
+                                    <TextBlock Text="加速" Style="{StaticResource FieldLabel}"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                    <TextBlock Text="脉冲/角度" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="TxtPulses" Width="80"/>
+                                    <ComboBox x:Name="CmbRaF" Width="150">
+                                        <ComboBoxItem Content="0 相对上次目标"/>
+                                        <ComboBoxItem Content="1 绝对零点"/>
+                                        <ComboBoxItem Content="2 相对当前位置"/>
+                                    </ComboBox>
+                                    <ComboBox x:Name="CmbSyncPos" Width="70">
+                                        <ComboBoxItem Content="False"/>
+                                        <ComboBoxItem Content="True"/>
+                                    </ComboBox>
+                                    <Button x:Name="BtnSendPos" Content="发送位置" Width="90" Click="BtnSendPos_Click"/>
+                                </StackPanel>
+                                <WrapPanel Margin="0,4,0,0">
+                                    <Button x:Name="BtnClearPos" Content="位置清零" Width="90" Click="BtnClearPos_Click"/>
+                                    <Button x:Name="BtnStopNow" Content="立即停止" Style="{StaticResource DangerButton}" Width="90" Click="BtnStopNow_Click"/>
+                                    <TextBlock Text="同步" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="CmbSyncStop" Width="70">
+                                        <ComboBoxItem Content="False"/>
+                                        <ComboBoxItem Content="True"/>
+                                    </ComboBox>
+                                    <Button x:Name="BtnSyncMove" Content="触发同步" Width="90" Click="BtnSyncMove_Click"/>
+                                    <Button x:Name="BtnResetStall" Content="解除堵转" Width="90" Click="BtnResetStall_Click"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Width="790">
+                            <StackPanel>
+                                <TextBlock Text="驱动参数（0x42 / 0x48）" Style="{StaticResource SectionTitle}"/>
+                                <TextBox x:Name="TxtDriveRaw" Height="46" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" FontFamily="Consolas" FontSize="11"/>
+                                <Grid Margin="0,6,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="细分" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="TxtMStep" Grid.Column="1"/>
+                                    <TextBlock Grid.Column="2" Text="开环电流(mA)" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="TxtMa" Grid.Column="3"/>
+                                    <TextBlock Grid.Column="4" Text="闭环最大电流" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="TxtMaLimit" Grid.Column="5"/>
+                                    <TextBlock Grid.Column="6" Text="闭环最大转速" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="TxtVmLimit" Grid.Column="7"/>
+
+                                    <TextBlock Grid.Row="1" Text="串口波特率档位" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="TxtUartBaud" Grid.Row="1" Grid.Column="1"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="2" Text="CAN 档位" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="TxtCanBaud" Grid.Row="1" Grid.Column="3"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="4" Text="校验方式档位" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="TxtChecksumType" Grid.Row="1" Grid.Column="5"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="6" Text="堵转保护" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="CmbClogPro" Grid.Row="1" Grid.Column="7">
+                                        <ComboBoxItem Content="Disable"/>
+                                        <ComboBoxItem Content="Enable"/>
+                                    </ComboBox>
+
+                                    <TextBlock Grid.Row="2" Text="堵转转速" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="TxtClogRpm" Grid.Row="2" Grid.Column="1"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="2" Text="堵转电流(mA)" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="TxtClogMa" Grid.Row="2" Grid.Column="3"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="4" Text="堵转时间(ms)" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="TxtClogMs" Grid.Row="2" Grid.Column="5"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="6" Text="位置窗口" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="TxtPosWindow" Grid.Row="2" Grid.Column="7"/>
+                                </Grid>
+                                <WrapPanel Margin="0,6,0,0">
+                                    <Button x:Name="BtnReadDrive" Content="读取驱动参数" Width="110" Click="BtnReadDrive_Click"/>
+                                    <Button x:Name="BtnWriteDrive" Content="写入驱动参数" Width="110" Click="BtnWriteDrive_Click"/>
+                                    <TextBlock Text="存储" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="CmbSaveDrive" Width="70">
+                                        <ComboBoxItem Content="否"/>
+                                        <ComboBoxItem Content="是"/>
+                                    </ComboBox>
+                                    <TextBlock Text="ID 地址" Style="{StaticResource FieldLabel}" Margin="16,3,4,3"/>
+                                    <TextBox x:Name="TxtId" Width="50"/>
+                                    <Button x:Name="BtnWriteId" Content="写入并保存 ID" Width="120" Click="BtnWriteId_Click"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Width="390">
+                            <StackPanel>
+                                <TextBlock Text="PID 参数" Style="{StaticResource SectionTitle}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="Kp1" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="TxtKp1" Grid.Column="1"/>
+                                    <TextBlock Grid.Column="2" Text="Kp2" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="TxtKp2" Grid.Column="3"/>
+                                    <TextBlock Grid.Row="1" Text="Kp3" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="TxtKp3" Grid.Row="1" Grid.Column="1"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="2" Text="Ki" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="TxtKi" Grid.Row="1" Grid.Column="3"/>
+                                </Grid>
+                                <WrapPanel Margin="0,6,0,0">
+                                    <Button x:Name="BtnReadPid" Content="读取 PID" Width="90" Click="BtnReadPid_Click"/>
+                                    <Button x:Name="BtnWritePid" Content="写入 PID" Width="90" Click="BtnWritePid_Click"/>
+                                    <TextBlock Text="存储" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="CmbSavePid" Width="70">
+                                        <ComboBoxItem Content="否"/>
+                                        <ComboBoxItem Content="是"/>
+                                    </ComboBox>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Width="390">
+                            <StackPanel>
+                                <TextBlock Text="版本 / 通信" Style="{StaticResource SectionTitle}"/>
+                                <WrapPanel>
+                                    <Button x:Name="BtnReadVersion" Content="读取版本/选项/IO" Width="140" Click="BtnReadVersion_Click"/>
+                                    <Button x:Name="BtnTestComm" Content="通信测试" Width="90" Click="BtnTestComm_Click"/>
+                                    <Button x:Name="BtnScan" Content="扫描地址 1~16" Width="120" Click="BtnScan_Click"/>
+                                </WrapPanel>
+                                <TextBox x:Name="TxtVersionInfo" Height="90" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" FontFamily="Consolas" FontSize="11" Margin="0,6,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </WrapPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="双轴">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <local:AxisCard x:Name="RotaryCard" AxisTitle="旋转轴" LinearAxis="False" Margin="2"/>
+                    <local:AxisCard x:Name="LinearCard" Grid.Column="1" AxisTitle="推动轴" LinearAxis="True" Margin="2"/>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <Border Grid.Row="2" Style="{StaticResource Card}" Margin="8,4,8,8" Padding="8">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,4">
+                    <Button x:Name="BtnClearLog" Content="清空日志" Width="80" Click="BtnClearLog_Click"/>
+                    <CheckBox x:Name="ChkTrace" Content="显示通信帧" Checked="ChkTrace_Changed" Unchecked="ChkTrace_Changed"/>
+                    <TextBlock Text="日志" Style="{StaticResource SectionTitle}" Margin="12,3,0,0"/>
+                </StackPanel>
+                <TextBox x:Name="TxtLog" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
+                         VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                         FontFamily="Consolas" FontSize="11" Background="#FAFCFE"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>
