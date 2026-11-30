@@ -171,6 +171,9 @@ namespace ZdtMotorWpf
             try { RotaryCard.StopForClose(); } catch { }
             try { LinearCard.StopForClose(); } catch { }
             try { _bus.Close(); } catch { }
+            _driveParams = null;
+            BtnWriteDrive.IsEnabled = false;
+            TxtDriveRaw.Text = "";
             SetConnectedUi(false);
             AppendLog("串口已关闭");
         }
