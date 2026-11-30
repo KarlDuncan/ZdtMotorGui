@@ -15,11 +15,14 @@ ZDT 闭环步进电机串口调试上位机，两个 Windows 版本：
 
 | 版本 | 下载 | 说明 |
 |---|---|---|
+| **WPF 单文件 exe** | [ZdtMotorWpf-v1.0.2.exe](https://github.com/KarlDuncan/ZdtMotorGui/releases/download/v1.0.2/ZdtMotorWpf-v1.0.2.exe) | 直接双击运行，不用解压、不用带 dll |
 | **WPF v1.0.2** | [ZdtMotorWpf-v1.0.2-win.zip](https://github.com/KarlDuncan/ZdtMotorGui/releases/download/v1.0.2/ZdtMotorWpf-v1.0.2-win.zip) | 推荐；调试工具 + 双轴卡片 |
 | WPF 仓库镜像 | [dist/ZdtMotorWpf-v1.0.2-win.zip](dist/ZdtMotorWpf-v1.0.2-win.zip) | 同上 |
 | WinForms v1.0.1 | [ZdtMotorGui-v1.0.1-win.zip](https://github.com/KarlDuncan/ZdtMotorGui/releases/download/v1.0.1/ZdtMotorGui-v1.0.1-win.zip) | 旧版界面；仓库镜像 [dist](dist/ZdtMotorGui-v1.0.1-win.zip) |
 
 使用说明：[WPF 版](dist/WPF使用说明.txt) · [WinForms 版](dist/使用说明.txt) · [GitHub Releases](https://github.com/KarlDuncan/ZdtMotorGui/releases)
+
+只想快速试一下：直接下载上面的 **单文件 exe**，双击运行即可（`Zdt.X42S.dll` 已嵌进 exe）。
 
 1. 解压到桌面/文档等有写权限的目录（程序会在同目录生成 `config.ini`，不要放 `C:\Program Files`）；
 2. 双击 `ZdtMotorWpf.exe` 或 `ZdtMotorGui.exe`；
@@ -53,6 +56,7 @@ ZDT 闭环步进电机串口调试上位机，两个 Windows 版本：
 - **版本 / 通信**：`0x1F` 版本、`0x1A` 选项、`0x3D` IO 逐项容错；通信测试与地址 1~16 扫描。
 - **双轴卡片**：每轴地址、固件、细分、步距角、每圈角度/行程、速度、加速度、方向反转、软限位；绝对/相对定位、按住点动、步进、回零、设零/清零/解除堵转；软件位置按指令累计。
 - **日志**：带时间戳；可勾选“显示通信帧”查看 TX/RX 十六进制；`config.ini` 保存端口与两轴参数。
+- **单文件发布**：`Zdt.X42S.dll` 已嵌入 `ZdtMotorWpf.exe`，可以直接分发一个 exe（仍需 .NET Framework 4.8）。
 
 **WinForms 版（v1.0.1）**
 
@@ -126,6 +130,7 @@ docs/
     ui.png
     system-status.png
 dist/
+  ZdtMotorWpf-v1.0.2.exe
   ZdtMotorWpf-v1.0.2-win.zip
   ZdtMotorGui-v1.0.1-win.zip
   WPF使用说明.txt

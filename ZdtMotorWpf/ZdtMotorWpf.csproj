@@ -15,4 +15,14 @@
     <ProjectReference Include="..\src\Zdt.X42S\Zdt.X42S.csproj" />
   </ItemGroup>
 
+  <!-- 把 Zdt.X42S.dll 嵌进 exe，发布单个 ZdtMotorWpf.exe 即可运行。
+       依赖 ResolveProjectReferences 先编译库，再作为资源加入。 -->
+  <Target Name="EmbedZdtLibrary" BeforeTargets="SplitResourcesByCulture" DependsOnTargets="ResolveProjectReferences">
+    <ItemGroup>
+      <EmbeddedResource Include="$(MSBuildProjectDirectory)\..\src\Zdt.X42S\bin\$(Configuration)\net48\Zdt.X42S.dll">
+        <LogicalName>Zdt.X42S.dll</LogicalName>
+      </EmbeddedResource>
+    </ItemGroup>
+  </Target>
+
 </Project>

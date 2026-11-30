@@ -8,7 +8,8 @@ ZDT 步进电机调试 WPF 版 v1.0.2 — Windows 运行说明
 二、运行
 1. 解压到桌面/文档等有写权限的目录（程序会在同目录生成 config.ini，不要放 C:\Program Files）
 2. 双击 ZdtMotorWpf.exe
-3. 程序未签名，SmartScreen 提示时点“更多信息 → 仍要运行”
+3. 也可以直接下载单文件 ZdtMotorWpf-v1.0.2.exe，双击即可运行，不需要解压或额外 dll
+4. 程序未签名，SmartScreen 提示时点“更多信息 → 仍要运行”
 
 三、连接
 1. 选择串口（如 COM19）、波特率 115200
